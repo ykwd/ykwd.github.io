@@ -46,8 +46,7 @@ nav a:hover,nav a[aria-current]{opacity:1}
 
 .go{width:1.04em;height:1.04em}
 a:hover .go{transform:translate(2px,-2px)}
-#menu,.play,.still .pause{display:none}
-.still .play{display:block}
+#menu{display:none}
 #home{height:calc(var(--screen) + 72svh);margin-bottom:-57svh}
 .flight{width:100%;height:var(--screen);position:sticky;top:min(0px,calc(100svh - var(--screen)));isolation:isolate;overflow:hidden;background:var(--night);display:flex;align-items:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -81,15 +80,12 @@ strong{color:white;font-weight:600}
 .settings{gap:10px;font-size:13px}
 .settings button{height:44px;transition:color .28s;gap:12px}
 .settings button:hover{color:var(--amber)}
-#motion{width:45px;position:relative}
-#motion:before{content:"";height:16px;width:1px;background:#ffffff38;position:absolute;left:3px}
-#motion svg{margin-left:10px}
 .bars{display:flex;align-items:center;gap:3px;height:20px}
 .bars i{background:var(--amber);width:2px;height:6px;border-radius:2px}
 .bars i:nth-child(2){height:12px;animation-delay:-.45s!important}
 .bars i:nth-child(3){height:18px;animation-delay:-.8s!important}
 .bars i:nth-child(4){height:10px;animation-delay:-.27s!important}
-.reel:not(.still) [aria-pressed=true] i{animation:pulse .9s alternate infinite ease-in-out}
+.reel [aria-pressed=true] i{animation:pulse .9s alternate infinite ease-in-out}
 @keyframes pulse{0%{height:4px}100%{height:18px}}
 .down{font-size:10px;letter-spacing:.21em}
 .down i{height:48px;width:1px;background:#ffffff4d;position:relative;overflow:hidden}
@@ -120,7 +116,7 @@ figure{grid-area:1/1/3/2;position:sticky;top:max(calc(var(--bar) + 20px),calc(50
 .print canvas{width:100%;height:100%;display:block;position:absolute;inset:0;mix-blend-mode:screen}
 .print .body{mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%)}
 .print{transition:scale 1.15s cubic-bezier(.2,.65,.25,1)}
-@media(hover:hover){:root:not(.still) .print:hover{scale:1.05}}
+@media(hover:hover){.print:hover{scale:1.05}}
 figcaption{justify-content:center;flex-wrap:wrap;margin-top:1.8em;gap:12px;font-size:clamp(10px,.73vw,13px);letter-spacing:.088em}
 figcaption:before{order:0;content:"";height:1px;background:currentColor;width:28px}
 figcaption span{order:-1}
@@ -198,10 +194,6 @@ footer{padding-block:34px;border-top:1px solid #ffffff23}
   :root{--screen:max(100svh,560px)}.actions{margin-top:22px}.edge{bottom:2.5%}.cover p{max-width:40vw}
 }
 @media(max-width:810px) and (min-width:691px){.actions{gap:16px;font-size:13px}.cover{margin-left:5%}}
-.still *,.still *:after{transition:none!important;animation:none!important}
-.still{scroll-behavior:auto}
-@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
-
 @media(min-aspect-ratio:2/1) and (min-width:1060px){
  .cover{width:min(45vw,93vh)}.cover p{font-size:clamp(16px,2.3vh,24px);max-width:26em}
  .actions{margin-top:3.2vh}
@@ -216,10 +208,6 @@ footer{padding-block:34px;border-top:1px solid #ffffff23}
 @media(min-width:620px) and (max-aspect-ratio:1/1){
  .cover{width:77%;top:45.8%}.cover p{font-size:clamp(16px,2.3vw,20px);max-width:32em}
 }
-.still #home{margin:0;height:var(--screen)}
-.still .flight{position:relative}
-.still .down i:after{animation:none}
-
 .flight:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#03061075,transparent 10%,transparent 89%,#04091447);pointer-events:none}
 @media(max-height:790px) and (max-aspect-ratio:1/1),(max-width:690px) and (max-height:790px){
  .cover{top:45%;width:86%}.word{max-width:64svh}
@@ -232,11 +220,9 @@ footer{padding-block:34px;border-top:1px solid #ffffff23}
  .actions{margin-top:14px}.edge{bottom:0}
 }
 @media(max-height:570px){.flight{top:calc(100svh - var(--screen))}}
-@media(prefers-reduced-motion:no-preference){
- :root:not(.still) .cover .word{animation:emerge 1.24s cubic-bezier(.2,.7,.18,1) both;transform-origin:0 50%}
- :root:not(.still) .cover p,:root:not(.still) .actions{animation:arrive 1s cubic-bezier(.2,.78,.2,1) both}
- :root:not(.still) .actions{animation-delay:.08s}
-}
+.cover .word{animation:emerge 1.24s cubic-bezier(.2,.7,.18,1) both;transform-origin:0 50%}
+.cover p,.actions{animation:arrive 1s cubic-bezier(.2,.78,.2,1) both}
+.actions{animation-delay:.08s}
 @keyframes emerge{from{opacity:.15;transform:translate(0,10px) scale(1.07);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 @keyframes arrive{from{opacity:.1;translate:0 20px}to{opacity:1;translate:0}}
 article[tabindex="-1"]:focus{outline:none}
@@ -498,7 +484,6 @@ dialog{color:var(--paper);color-scheme:dark}
     <div class="edge">
       <div class="settings">
         <button id="sound" aria-label="Ambient sound" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Sound off</span></button>
-        <button id="motion" aria-label="Pause motion"><svg viewBox="0 0 24 24" aria-hidden="true" class="i pause"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i play"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg></button>
       </div>
       <div class="advance">
         <button id="prev" aria-label="Previous chapter"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M5 14l7 7 7-7"/></svg></button>
@@ -835,7 +820,6 @@ const navItems=Array.from(nav.querySelectorAll('a'));
 const {min,max,round,cos,sin,PI}=Math;
 const clamp=n=>max(0,min(1,n));
 const utils=atelier();
-let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound=$('#sound'),soundLabel=sound.lastElementChild;
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;
 const soundGestures=['click','keydown','touchend'];
@@ -851,10 +835,7 @@ document.addEventListener('keydown',e=>{
 });
 header.addEventListener('focusout',e=>{if(!header.contains(e.relatedTarget))menu(false)});
 
-function controls(){
-  document.documentElement.classList.toggle('still',!playing);
-  const text=playing?'Pause motion':'Enable motion';
-  $('#motion').setAttribute('aria-label',text);$('#motion').title=text;
+function updateSoundControl(){
   sound.setAttribute('aria-pressed',String(music));
   soundLabel.textContent=music?'Sound on':'Sound off';
 }
@@ -892,7 +873,7 @@ async function startSound(interactive=false){
   chord();
   timer=setInterval(chord,10500);
   music=true;
-  controls();
+  updateSoundControl();
 }
 function startSoundOnGesture(event){
   if(event.isTrusted&&!sound.contains(event.target))startSound(true);
@@ -902,7 +883,7 @@ sound.onclick=()=>{
   clearInterval(timer);
   bus.gain.setTargetAtTime(0,audio.currentTime,.08);
   music=false;
-  controls();
+  updateSoundControl();
 };
 
 
@@ -1037,9 +1018,9 @@ function streaks(){
   const jump=ease((p-.05)/.57);
   const focusX=cx+(width*.5-cx)*jump,focusY=cy+(height*.47-cy)*jump;
   stars.save();stars.translate(focusX,focusY);
-  const intro=playing?1-ease(time/1.21):0;
+  const intro=1-ease(time/1.21);
   const surge=max(.29*intro,sin(PI*ease((p-.02)/.88)));
-  const depth=playing?time*.012+.13*(1-intro)+p*1.71+hover*.018:0;
+  const depth=time*.012+.13*(1-intro)+p*1.71+hover*.018;
   for(let i=0;i<specks.length;i++){
     const [a,b,c,d]=specks[i];
     const z=1-((c+depth)%1);
@@ -1063,7 +1044,7 @@ function streaks(){
       if(d>.976){stars.globalAlpha*=.48;stars.fillRect(x-4,y,10,.75);stars.fillRect(x,y-4,.7,10)}
     }
   }
-  if(playing&&p<.15){
+  if(p<.15){
     const t=(time+1.1)%10.4, v=(time+4.5)%13;
     function comet(l,x,y,angle){
       if(l>1.5)return;
@@ -1082,8 +1063,8 @@ function streaks(){
   stars.restore();
 }
 function arrival(){
-  const t=playing?p:0, zoom=ease((t-.04)/.69);
-  const scale=1.034+zoom*zoom*4.8+hover*.082+(playing ? .136*(1-ease(time/2.16)) : 0);
+  const t=p, zoom=ease((t-.04)/.69);
+  const scale=1.034+zoom*zoom*4.8+hover*.082+.136*(1-ease(time/2.16));
   const sx=dx*6+(width*.5-cx)*zoom,sy=dy*5+(height*.47-cy)*zoom;
   sky.style.transform='translate3d('+sx+'px,'+sy+'px,0) scale('+scale+')';
   sky.style.opacity=1-ease((t-.45)/.26);
@@ -1216,7 +1197,6 @@ const cue=$('#forward .cue'),stepTitle=$('#forward .step'),live=$('#announcement
 const lastScene=chapters.length-1;
 let crossing=null,position=0,thrust=0,turn=0;
 let vanX=.5,vanY=.48,light=colors[0];
-let reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function frameCenters(){
   plots.forEach((plot,i)=>{
     const figure=articles[i].querySelector('figure').getBoundingClientRect();
@@ -1382,7 +1362,6 @@ function go(to,mode='manual'){
   menu(false);
   if(to===section)return;
   const focus=mode==='keyboard'||chapters[section].contains(document.activeElement);
-  if(!playing){settle(to,true,focus);return}
   const ms=min(to,section)===0?1680:to===lastScene?1540:1380;
   crossing={from:section,to,f:0,ms,focus};
   aim=0;
@@ -1392,7 +1371,7 @@ function go(to,mode='manual'){
 }
 function advanceChapter(n){go(section+n)}
 function animate(){
-  if(loop||!playing||document.hidden||notes.open)return;
+  if(loop||document.hidden||notes.open)return;
   loop=true;
   requestAnimationFrame(now=>{
     loop=false;
@@ -1400,12 +1379,10 @@ function animate(){
     const dt=last?min(80,now-last):16;
     if(last&&!crossing&&dt<23){animate();return}
     last=now;
-    if(playing){
-      time+=dt*.001;
-      const softness=1-Math.exp(-dt*.00292);
-      dx+=(px-dx)*softness;dy+=(py-dy)*softness;
-      hover+=(aim-hover)*softness;
-    }
+    time+=dt*.001;
+    const softness=1-Math.exp(-dt*.00292);
+    dx+=(px-dx)*softness;dy+=(py-dy)*softness;
+    hover+=(aim-hover)*softness;
     if(crossing){
       const f=crossing.f;
       crossing.f=clamp(f+dt/crossing.ms);
@@ -1416,19 +1393,10 @@ function animate(){
       if(f<.51&&crossing.f>=.51)indicators(crossing.to);
       compose();
     }
-    if(playing)paint();
+    paint();
     animate();
   });
 }
-function setMotion(value){
-  playing=value;
-  if(!playing){dx=dy=hover=0}
-  controls();
-  if(crossing)settle(crossing.to,true,crossing.focus);
-  else{compose();paint();animate()}
-}
-$('#motion').onclick=()=>setMotion(!playing);
-reduced.addEventListener?.('change',e=>setMotion(!e.matches));
 back.onclick=()=>advanceChapter(-1);
 forward.onclick=()=>go(section===lastScene?0:section+1);
 
@@ -1548,7 +1516,6 @@ chapters.forEach((el,i)=>{
 });
 document.body.append(edge);
 root.classList.add('reel');
-controls();
 section=address();
 measure();
 settle(section,false);
