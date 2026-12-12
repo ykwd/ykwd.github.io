@@ -244,7 +244,7 @@ article[tabindex="-1"]:focus{outline:none}
 @media(max-width:810px){.resources{row-gap:5px}}
 
 /* All five shots share the same lens and the same strip of controls. */
-.choices,.advance,.transport{display:none}
+.choices,.advance{display:none}
 .reel,.reel body{height:100%;overflow:hidden;overscroll-behavior:none;scroll-behavior:auto}
 .reel{--screen:100vh;--screen:100dvh;--lower:clamp(14px,3.5dvh,44px);--accent:var(--amber);--rail:calc(var(--lower) + 53px)}
 .reel main{touch-action:pinch-zoom}
@@ -294,21 +294,14 @@ article[tabindex="-1"]:focus{outline:none}
 .reel header.solid nav a[aria-current]:after{background:var(--accent)}
 .reel .edge{
   position:fixed;z-index:5;bottom:max(var(--lower),env(safe-area-inset-bottom));left:var(--pad);right:var(--pad);
-  display:grid;grid-template-columns:1fr auto 1fr;height:46px;user-select:none;pointer-events:none
+  display:grid;grid-template-columns:1fr 1fr;height:46px;user-select:none;pointer-events:none
 }
 .edge>*{pointer-events:auto}
 .edge button{color:#e5edf9;min-height:44px;transition:color .3s}
 .edge button:hover,.edge button:focus-visible{color:var(--accent)}
 .edge .settings{justify-self:start}
 .reel .bars i{background:var(--accent)}
-.reel .transport,.reel .advance{display:flex;align-items:center}
-.transport{justify-self:center}
-#auto{gap:11px;font-size:13px;font-weight:500;min-width:90px;justify-content:flex-start}
-#auto svg{width:32px;height:32px;fill:currentColor;flex:none}
-#auto circle{fill:none;stroke-width:1.45;stroke:currentColor}
-#auto .track{opacity:.43}
-#auto .elapsed{transform-origin:50% 50%;transform:rotate(-90deg);stroke:var(--accent);stroke-width:2.5}
-#auto[aria-pressed=false] .stop,#auto[aria-pressed=true] .start{display:none}
+.reel .advance{display:flex;align-items:center}
 .advance{justify-self:end;gap:8px}
 #prev,#forward{height:44px}
 #prev{width:44px;opacity:.74}
@@ -380,8 +373,6 @@ dialog{color:var(--paper);color-scheme:dark}
 @media(max-width:730px){
   #sound span:last-child{display:none}#sound{width:34px}
   .settings{gap:0}
-  #auto{font-size:12px;min-width:78px;gap:7px}
-  #auto svg{width:27px}
   .advance{gap:0}
   #forward{gap:6px;font-size:12px}
   #prev{width:36px}
@@ -441,7 +432,7 @@ dialog{color:var(--paper);color-scheme:dark}
 }
 @media(max-height:365px){
  .reel .label{letter-spacing:.08em}
- .reel .settings button,.reel #auto,.reel .advance button{min-height:35px;height:35px}
+ .reel .settings button,.reel .advance button{min-height:35px;height:35px}
  .reel .edge{height:35px}
  .reel{--bar:47px;--rail:41px;--lower:.7dvh}
  .reel header{height:47px}
@@ -508,12 +499,6 @@ dialog{color:var(--paper);color-scheme:dark}
       <div class="settings">
         <button id="sound" aria-label="Ambient sound" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Sound off</span></button>
         <button id="motion" aria-label="Pause motion"><svg viewBox="0 0 24 24" aria-hidden="true" class="i pause"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i play"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg></button>
-      </div>
-      <div class="transport">
-        <button id="auto" aria-label="Play all chapters" aria-pressed="false" title="Play all chapters">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="18"/><circle class="elapsed" cx="20" cy="20" r="18" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="start" d="m16 13 11 7-11 7Z"/><path class="stop" d="M14.5 13h4v14h-4zm7 0h4v14h-4z"/></svg>
-          <span>Play all</span>
-        </button>
       </div>
       <div class="advance">
         <button id="prev" aria-label="Previous chapter"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M5 14l7 7 7-7"/></svg></button>
@@ -851,6 +836,9 @@ const {min,max,round,cos,sin,PI}=Math;
 const clamp=n=>max(0,min(1,n));
 const utils=atelier();
 let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sound=$('#sound'),soundLabel=sound.lastElementChild;
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+const soundGestures=['click','keydown','touchend'];
 let section=0,music=false,audio,bus,timer;
 function menu(open){
   nav.classList.toggle('open',open);
@@ -867,8 +855,8 @@ function controls(){
   document.documentElement.classList.toggle('still',!playing);
   const text=playing?'Pause motion':'Enable motion';
   $('#motion').setAttribute('aria-label',text);$('#motion').title=text;
-  $('#sound').setAttribute('aria-pressed',String(music));
-  $('#sound span:last-child').textContent=music?'Sound on':'Sound off';
+  sound.setAttribute('aria-pressed',String(music));
+  soundLabel.textContent=music?'Sound on':'Sound off';
 }
 function chord(){
   const now=audio.currentTime;
@@ -881,13 +869,40 @@ function chord(){
     note.connect(v);v.connect(bus);note.start(t);note.stop(t+12);
   });
 }
-$('#sound').onclick=async()=>{
+async function startSound(interactive=false){
+  if(music)return;
   try{
-    if(!audio){audio=new AudioContext();bus=audio.createGain();bus.connect(audio.destination)}
-    if(music){clearInterval(timer);bus.gain.setTargetAtTime(0,audio.currentTime,.08)}
-    else{await audio.resume();bus.gain.setTargetAtTime(1,audio.currentTime,.12);chord();timer=setInterval(chord,10500)}
-    music=!music;controls();
-  }catch{$('#sound').style.display='none'}
+    if(!audio){
+      audio=new AudioContextClass();
+      bus=audio.createGain();
+      bus.gain.value=0;
+      bus.connect(audio.destination);
+    }
+    if(audio.state!=='running'){
+      if(!interactive)return;
+      await audio.resume();
+    }
+  }catch{
+    // A later permitted gesture can retry playback.
+    return;
+  }
+  if(music||audio.state!=='running')return;
+  soundGestures.forEach(type=>document.removeEventListener(type,startSoundOnGesture,true));
+  bus.gain.setTargetAtTime(1,audio.currentTime,.12);
+  chord();
+  timer=setInterval(chord,10500);
+  music=true;
+  controls();
+}
+function startSoundOnGesture(event){
+  if(event.isTrusted&&!sound.contains(event.target))startSound(true);
+}
+sound.onclick=()=>{
+  if(!music){startSound(true);return}
+  clearInterval(timer);
+  bus.gain.setTargetAtTime(0,audio.currentTime,.08);
+  music=false;
+  controls();
 };
 
 
@@ -1196,10 +1211,10 @@ const colors=[[255,171,114],[135,212,255],[255,153,87],[109,254,222],[255,198,14
 const layers=chapters.map((node,i)=>i===0?[]:i===4?
   [node.querySelector('.label'),node.querySelector('h2'),node.querySelector('.bio')]:
   Array.from(node.querySelector('.heading').children));
-const dawn=$('.dawn'),back=$('#prev'),forward=$('#forward'),auto=$('#auto'),elapsed=$('#auto .elapsed');
+const dawn=$('.dawn'),back=$('#prev'),forward=$('#forward');
 const cue=$('#forward .cue'),stepTitle=$('#forward .step'),live=$('#announcement');
 const lastScene=chapters.length-1;
-let crossing=null,position=0,thrust=0,automatic=false,hold=0,turn=0;
+let crossing=null,position=0,thrust=0,turn=0;
 let vanX=.5,vanY=.48,light=colors[0];
 let reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function frameCenters(){
@@ -1309,19 +1324,6 @@ function compose(){
 }
 
 
-// The automatic cut is optional. Reading, using the menu or taking control
-// stops the clock; hidden tabs never consume a chapter.
-const holds=[10000,14500,15500,15000,0];
-function playAll(value){
-  automatic=value;
-  hold=0;
-  elapsed.setAttribute('stroke-dashoffset','1');
-  auto.setAttribute('aria-pressed',String(automatic));
-  auto.title=automatic?'Pause automatic playback':'Play all chapters';
-  auto.setAttribute('aria-label',auto.title);
-  auto.querySelector('span').textContent=automatic?'Pause':'Play all';
-  if(automatic)animate();
-}
 function indicators(i){
   root.style.setProperty('--accent',tones[i]);
   root.classList.toggle('ending',i===lastScene);
@@ -1354,11 +1356,10 @@ function visibility(i,on,locked){
   node.inert=locked;
 }
 function settle(i,rememberScene=true,focus=false){
-  section=i;crossing=null;hold=0;aim=0;
+  section=i;crossing=null;aim=0;
   root.classList.remove('busy');
   chapters.forEach((el,j)=>visibility(j,j===i,j!==i));
   indicators(i);
-  if(i===lastScene)playAll(false);
   if(rememberScene)remember(i);
   compose();paint();
   if(focus)chapters[i].focus({preventScroll:true});
@@ -1378,21 +1379,20 @@ function transitTone(from,to,ms){
 function go(to,mode='manual'){
   if(to<0||to>lastScene||notes.open)return;
   if(crossing)return;
-  if(mode!=='auto')playAll(false);
   menu(false);
   if(to===section)return;
   const focus=mode==='keyboard'||chapters[section].contains(document.activeElement);
   if(!playing){settle(to,true,focus);return}
   const ms=min(to,section)===0?1680:to===lastScene?1540:1380;
   crossing={from:section,to,f:0,ms,focus};
-  hold=0;aim=0;elapsed.setAttribute('stroke-dashoffset','1');
+  aim=0;
   root.classList.add('busy');
   visibility(section,true,true);visibility(to,true,true);
   compose();transitTone(section,to,ms);animate();
 }
-function advanceChapter(n,mode){go(section+n,mode)}
+function advanceChapter(n){go(section+n)}
 function animate(){
-  if(loop||(!playing&&!automatic)||document.hidden||notes.open)return;
+  if(loop||!playing||document.hidden||notes.open)return;
   loop=true;
   requestAnimationFrame(now=>{
     loop=false;
@@ -1415,18 +1415,13 @@ function animate(){
       }
       if(f<.51&&crossing.f>=.51)indicators(crossing.to);
       compose();
-    }else if(automatic&&!nav.classList.contains('open')&&!window.getSelection()?.toString()){
-      hold+=dt;
-      const ratio=clamp(hold/holds[section]);
-      elapsed.setAttribute('stroke-dashoffset',String(1-ratio));
-      if(ratio>=1)advanceChapter(1,'auto');
     }
     if(playing)paint();
     animate();
   });
 }
 function setMotion(value){
-  playing=value;playAll(false);
+  playing=value;
   if(!playing){dx=dy=hover=0}
   controls();
   if(crossing)settle(crossing.to,true,crossing.focus);
@@ -1434,12 +1429,6 @@ function setMotion(value){
 }
 $('#motion').onclick=()=>setMotion(!playing);
 reduced.addEventListener?.('change',e=>setMotion(!e.matches));
-auto.onclick=()=>{
-  if(automatic){playAll(false);return}
-  if(crossing&&crossing.to===lastScene)return;
-  playAll(true);
-  if(!crossing&&(section===0||section===lastScene))go(1,'auto');
-};
 back.onclick=()=>advanceChapter(-1);
 forward.onclick=()=>go(section===lastScene?0:section+1);
 
@@ -1448,7 +1437,6 @@ forward.onclick=()=>go(section===lastScene?0:section+1);
 let owner=null;
 function readNotes(i){
   if(crossing||notes.open||section!==i)return;
-  playAll(false);
   owner=chapters[i];
   notes.style.setProperty('--tone',tones[i]);
   $('#notesTitle').textContent=titles[i];
@@ -1479,7 +1467,7 @@ document.addEventListener('click',e=>{
   const a=el.closest('a');
   if(a){
     const ref=a.getAttribute('href');
-    if(!ref?.startsWith('#')){if(automatic)playAll(false);return}
+    if(!ref?.startsWith('#'))return;
     const to=chapters.findIndex(node=>'#'+node.id===ref);
     if(to>=0){e.preventDefault();go(to,e.detail===0?'keyboard':'manual')}
     return;
@@ -1490,7 +1478,6 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||modified(e)||notes.open||nav.classList.contains('open'))return;
-  if(e.key==='Escape'){playAll(false);return}
   if(e.key===' '&&e.target.closest('a,button'))return;
   const plus=[' ','ArrowDown','ArrowRight','PageDown'];
   const minus=['ArrowUp','ArrowLeft','PageUp'];
@@ -1565,6 +1552,12 @@ controls();
 section=address();
 measure();
 settle(section,false);
+if(AudioContextClass){
+  soundGestures.forEach(type=>document.addEventListener(type,startSoundOnGesture,true));
+  startSound();
+}else{
+  sound.style.display='none';
+}
 </script>
 </body>
 </html>
